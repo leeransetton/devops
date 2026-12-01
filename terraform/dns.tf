@@ -7,7 +7,7 @@
 # A record, import that record first (see CLAUDE.md, "Point a hostname at the cluster").
 locals {
   cluster_hosts = {
-    # "leeransetton.com" = ["@", "www"]
+    "leeransetton.com" = ["@", "www"] # apps/personal-site
     # "gamadanak.com"    = ["setton"]
   }
 }

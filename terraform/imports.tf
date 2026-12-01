@@ -5,3 +5,14 @@ import {
   to       = digitalocean_domain.this[each.value]
   id       = each.value
 }
+
+# leeransetton.com records that pointed at the droplet; taken over in place for personal-site.
+import {
+  to = digitalocean_record.cluster["leeransetton.com"]
+  id = "leeransetton.com,25335848"
+}
+
+import {
+  to = digitalocean_record.cluster["www.leeransetton.com"]
+  id = "leeransetton.com,27384357"
+}

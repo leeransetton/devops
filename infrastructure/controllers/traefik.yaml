@@ -35,7 +35,8 @@ spec:
         # The single shared DigitalOcean load balancer.
         service.beta.kubernetes.io/do-loadbalancer-name: side-projects
     additionalArguments:
-      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      # ":443", not "websecure": that entry point listens on 8443 inside the pod, which would leak into the Location header.
+      - --entryPoints.web.http.redirections.entryPoint.to=:443
       - --entryPoints.web.http.redirections.entryPoint.scheme=https
     resources:
       requests:

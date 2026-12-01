@@ -4,10 +4,10 @@ This repo is the single source of truth for everything in DigitalOcean. The owne
 
 ## How the system works
 
-- **OpenTofu (`terraform/`)** owns resources outside the cluster: VPC, the DOKS cluster `side-projects` in `fra1`, its single autoscaling node pool, the DNS zones, the DO project, the Flux install, the in-cluster secret `flux-system/sops-age`, and the **DNS records that point hostnames at the cluster** (`terraform/dns.tf`). State is in the versioned Spaces bucket `leeransetton-tfstate` (fra1).
+- **OpenTofu (`terraform/`)** owns resources outside the cluster: VPC, the DOKS cluster `side-projects` in `fra1`, its single autoscaling node pool, the DNS zones, the DO project, the Flux install, the in-cluster secret `flux-system/sops-age`, and **every DNS record** in those zones (`terraform/dns.tf`). State is in the versioned Spaces bucket `leeransetton-tfstate` (fra1).
 - **Flux** watches `main` of `github.com/leeransetton/devops`, path `clusters/prod`. It applies `infrastructure/controllers` → `infrastructure/configs` → `apps`, in that order. Anything changed by hand in the cluster is reverted.
 - **Traefik** is the only ingress and owns the only load balancer. **cert-manager** issues Let's Encrypt certs (ClusterIssuer `letsencrypt`) over HTTP-01, so a cert is only issued once the hostname's DNS points at the load balancer. There is **no external-dns**: its DigitalOcean provider was removed upstream, so DNS records are managed in OpenTofu instead.
-- **Before this cluster**, the sites ran on the droplet `main` (167.71.61.75, fra1). DNS for `leeransetton.com`, `sqloutputtojson.com` and `setton.gamadanak.com` still points there until each project is moved. Don't change or delete those records or the droplet without the owner's approval.
+- **Before this cluster**, the sites ran on the droplet `main` (167.71.61.75, fra1). DNS for `leeransetton.com`, `sqloutputtojson.com` and `setton.gamadanak.com` still points there (`"droplet"` in `local.hosts`) until each project is moved. Don't change or delete those records or the droplet without the owner's approval.
 - **Every project** is `apps/<name>/`, deployed by the shared chart `charts/web-app/`. Projects are independent and isolated by NetworkPolicy; never make one depend on another.
 - **Images live in GitHub Container Registry (GHCR)**, private, one package per app repo: `ghcr.io/<owner>/<repo>` (lowercase). Each app repo's CI (`.github/workflows/release.yml`, copied from `docs/app-repo-release.yml`) builds on PRs, and on `main` pushes `main-<sha7>-<unixts>` and then deletes all but the **10 newest** versions (retention). GHCR storage is currently free, but GitHub may start billing with a month's notice, so retention stays on.
 - **Image updates are automatic.** Flux's ImageRepository/ImagePolicy (`apps/<name>/image.yaml`) sees the newest tag and commits it into `apps/<name>/values.yaml`. Expect commits from `fluxcdbot` on `main`; always `git pull --rebase` before you start and before you push.
@@ -49,22 +49,15 @@ Ask the owner for anything you don't know: **name** (lowercase, dashes ok; it be
 
 ### Point a hostname at the cluster (DNS)
 
-DNS records are in `terraform/dns.tf` → `local.cluster_hosts` (zone → list of names, `@` = bare domain). Each name becomes an A record to the load balancer `side-projects`.
+OpenTofu owns every record in the DigitalOcean zones (`terraform/dns.tf`): website hostnames in `local.hosts` (zone → name → `"cluster"` or `"droplet"`, `@` = bare domain, TTL 300) and everything else (MX, SPF/DKIM/DMARC TXT, verification CNAMEs) in `local.records`. A record not listed there doesn't exist in the zone, and removing one deletes it.
 
-1. Check the zone's current records: `doctl compute domain records list <zone>`.
-2. If the name already has an A record (e.g. pointing at the old droplet), add an `import` block to `terraform/imports.tf` so OpenTofu takes over that record and changes it in place. That avoids a duplicate A record and any gap in service:
-   ```hcl
-   import {
-     to = digitalocean_record.cluster["www.leeransetton.com"]   # key: "<name>.<zone>", or "<zone>" for "@"
-     id = "leeransetton.com,<record id from doctl>"
-   }
-   ```
-3. Add the name to `local.cluster_hosts`, then run `tofu plan` (from `terraform/`, see "Windows quirks"). The plan must show only the expected record imports/changes. Show it to the owner and apply after approval.
-4. Verify: `nslookup <host> 8.8.8.8` returns the load balancer IP, then `kubectl -n <name> get certificate` turns Ready, then `curl -sI https://<host>`.
+**First check the domain is really served by DigitalOcean:** `nslookup -type=NS <zone> 8.8.8.8` must list `ns1/ns2/ns3.digitalocean.com`. If it lists other nameservers (e.g. Squarespace / `googledomains.com`), changes here have no effect; tell the owner. Moving a domain's nameservers means first copying every record from the old DNS host into `dns.tf`, then the owner changes the nameservers at the registrar (Squarespace).
 
-Before the cutover, test the app through the load balancer without DNS: `curl -s --resolve <host>:443:<LB IP> -k https://<host>/` (browsing to the bare IP always gives 404: Traefik routes by hostname). After the cutover, the certificate can't be issued until resolvers drop the old record (the droplet's records had a 1-hour TTL): until then cert-manager's pre-check reaches the droplet and its challenges show `wrong status code '404'`. That's expected and resolves itself; meanwhile visitors who already resolve to the cluster get a certificate warning. Records managed here use a 300 s TTL. Don't add an HTTP→HTTPS redirect on Traefik's entry point: it breaks HTTP-01 challenges (the chart's per-Ingress `redirect-https` Middleware does the redirect instead).
+1. Test the app through the load balancer without DNS: `curl -s --resolve <host>:443:<LB IP> -k https://<host>/` (browsing to the bare IP always gives 404: Traefik routes by hostname, not IP).
+2. In `local.hosts`, set the name to `"cluster"` (or add it). Run `tofu plan` (from `terraform/`, see "Windows quirks"): it must show only that record's `value` changing in place. Show it to the owner and apply after approval.
+3. Verify: `nslookup <host> 8.8.8.8` returns the load balancer IP, then `kubectl -n <name> get certificate` turns Ready (a few minutes: cert-manager's pre-check waits until DNS resolves to the cluster, showing `wrong status code '404'` meanwhile), then `curl -sI https://<host>`.
 
-Removing a name from `cluster_hosts` deletes that record.
+Don't add an HTTP→HTTPS redirect on Traefik's entry point: it breaks HTTP-01 challenges (the chart's per-Ingress `redirect-https` Middleware does the redirect instead).
 
 ### Change HPA, resources, env, hostnames
 
@@ -121,7 +114,7 @@ Commit and push, then check `flux get images repository -A` is Ready. If the old
 
 ### Remove a project
 
-Delete `apps/<name>/` and its line in `apps/kustomization.yaml`; Flux prunes everything. Remove its names from `local.cluster_hosts` in `terraform/dns.tf` (a `tofu apply`, rule 3). Volumes are kept (retain class, and the PVC has `helm.sh/resource-policy: keep`); tell the owner they still cost money and ask before deleting them. The app repo's GHCR package and CI are untouched; ask the owner whether to delete them.
+Delete `apps/<name>/` and its line in `apps/kustomization.yaml`; Flux prunes everything. Remove its names from `local.hosts` in `terraform/dns.tf` (a `tofu apply`, rule 3). Volumes are kept (retain class, and the PVC has `helm.sh/resource-policy: keep`); tell the owner they still cost money and ask before deleting them. The app repo's GHCR package and CI are untouched; ask the owner whether to delete them.
 
 ### Change cluster capacity
 

@@ -1,0 +1,14 @@
+{{- if .Values.hosts }}
+# HTTP -> HTTPS redirect for this project's hosts only. It's per Ingress, not on Traefik's
+# entry point, so cert-manager's HTTP-01 challenge path stays reachable over plain HTTP.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ .Release.Name }}-redirect-https
+  labels:
+    {{- include "web-app.labels" . | nindent 4 }}
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+{{- end }}

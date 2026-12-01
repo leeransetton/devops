@@ -37,7 +37,7 @@ Ask the owner for anything you don't know: **name** (lowercase, dashes ok; it be
 3. Copy `docs/app-repo-release.yml` to `.github/workflows/release.yml`. Adjust only `context`/`file` if the Dockerfile isn't at the root, and `KEEP_VERSIONS` if the owner wants a different rollback window.
 4. If the app repo's default branch isn't `main`, change `branches: [main]` in the workflow. Tags stay `main-...`, because the ImagePolicy matches that prefix.
 5. Commit and push (owner approves pushes to app repos too). Watch the run: `gh run watch -R <owner>/<repo>`. The first push to `main` creates the GHCR package `ghcr.io/<owner>/<repo>`, private and linked to the repo, which lets the cleanup job delete old versions with the built-in token.
-6. Confirm the image exists: `gh api /user/packages/container/<repo>/versions --jq '.[0].metadata.container.tags'`.
+6. Confirm the image exists: `gh api user/packages/container/<repo>/versions --jq '.[0].metadata.container.tags'` (no leading slash in Git Bash; needs the `read:packages` scope on `gh`, otherwise the `fluxcdbot` tag commit in step B4 confirms it too).
 
 **B. Deploy it from this repo:**
 
@@ -61,6 +61,8 @@ DNS records are in `terraform/dns.tf` → `local.cluster_hosts` (zone → list o
    ```
 3. Add the name to `local.cluster_hosts`, then run `tofu plan` (from `terraform/`, see "Windows quirks"). The plan must show only the expected record imports/changes. Show it to the owner and apply after approval.
 4. Verify: `nslookup <host> 8.8.8.8` returns the load balancer IP, then `kubectl -n <name> get certificate` turns Ready, then `curl -sI https://<host>`.
+
+Before the cutover, test the app through the load balancer without DNS: `curl -s --resolve <host>:443:<LB IP> -k https://<host>/` (browsing to the bare IP always gives 404: Traefik routes by hostname). After the cutover, the certificate can't be issued until resolvers drop the old record (the droplet's records had a 1-hour TTL): until then cert-manager's pre-check reaches the droplet and its challenges show `wrong status code '404'`. That's expected and resolves itself; meanwhile visitors who already resolve to the cluster get a certificate warning. Records managed here use a 300 s TTL. Don't add an HTTP→HTTPS redirect on Traefik's entry point: it breaks HTTP-01 challenges (the chart's per-Ingress `redirect-https` Middleware does the redirect instead).
 
 Removing a name from `cluster_hosts` deletes that record.
 
@@ -158,7 +160,7 @@ CI (`.github/workflows/validate.yml`) runs the same checks on every push.
 
 ## Windows quirks on the owner's machine
 
-- **Smart App Control blocks unsigned provider binaries with no download reputation.** `hashicorp/kubernetes` and `hashicorp/tls` are blocked ("An Application Control policy has blocked this file"). `digitalocean`, `fluxcd/flux` and `integrations/github` work. Don't add new OpenTofu providers without testing that their binary runs. Use `terraform_data` + `local-exec` with `kubectl` (see `terraform/flux.tf`) for in-cluster bits instead.
+- **Smart App Control is off** (the owner turned it off on 2026-12-01 after it started blocking `doctl`, `flux`, `helm` and the `fluxcd/flux` provider). If "An Application Control policy has blocked this file" shows up again, stop and tell the owner; don't work around it. The setup still avoids the `hashicorp/kubernetes` and `hashicorp/tls` providers (it uses `terraform_data` + `local-exec` with `kubectl`, see `terraform/flux.tf`); keep it that way.
 - **Norton 360 intercepts TLS**, which breaks OpenTofu's local plugin handshake (`x509: certificate signed by unknown authority`). Always run `tofu` with `TF_DISABLE_PLUGIN_TLS=1` (traffic is localhost only) and outside the Claude Code sandbox.
 - `clusters/prod` has no `kustomization.yaml` on purpose (Flux generates one), so `kubectl kustomize clusters/prod` fails locally. That's expected.
 - **winget:** pass `--source winget`; the msstore source fails on this machine.

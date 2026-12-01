@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: personal-site
+  namespace: personal-site
+spec:
+  interval: 10m
+  chart:
+    spec:
+      chart: ./charts/web-app
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  valuesFrom:
+    - kind: ConfigMap
+      name: personal-site-values
+      valuesKey: values.yaml

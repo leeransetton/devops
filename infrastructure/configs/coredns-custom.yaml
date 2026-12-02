@@ -1,0 +1,17 @@
+# Our own domains are resolved inside the cluster via public resolvers, not DigitalOcean's.
+# DO's resolver kept serving records from the (deleted) DigitalOcean zones after DNS moved to
+# Cloudflare, so cert-manager's HTTP-01 self-check hit the old droplet and certs never issued.
+# DOKS's CoreDNS imports custom/*.server from this ConfigMap. Keep the zones in sync with
+# terraform/variables.tf -> domains.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  own-domains.server: |
+    leeransetton.com:53 sqloutputtojson.com:53 gamadanak.com:53 {
+        errors
+        cache 60
+        forward . 1.1.1.1 1.0.0.1 8.8.8.8
+    }

@@ -68,3 +68,14 @@ variable "sops_age_key_file" {
   type        = string
 }
 
+
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token (custom: Zone Edit, Zone Settings Edit, DNS Edit on all zones of the account)."
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_account_id" {
+  description = "Cloudflare account that owns the zones."
+  type        = string
+}

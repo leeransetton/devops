@@ -43,17 +43,9 @@ resource "digitalocean_kubernetes_cluster" "main" {
   }
 }
 
-resource "digitalocean_domain" "this" {
-  for_each = toset(var.domains)
-  name     = each.value
-}
-
 resource "digitalocean_project" "main" {
   name        = var.name
   purpose     = "Web Application"
   environment = "Production"
-  resources = concat(
-    [digitalocean_kubernetes_cluster.main.urn],
-    [for d in digitalocean_domain.this : d.urn],
-  )
+  resources   = [digitalocean_kubernetes_cluster.main.urn]
 }

@@ -2,9 +2,9 @@
 
 Everything that runs in DigitalOcean for my side projects: one Kubernetes cluster in Frankfurt (`fra1`), shared by independent projects.
 
-- **`terraform/`**: OpenTofu for resources outside the cluster: VPC, cluster, node pool, DNS zones, DO project, and the Flux install.
+- **`terraform/`**: OpenTofu for resources outside the cluster: VPC, cluster, node pool, DNS zones (Cloudflare, with DNSSEC), DO project, and the Flux install.
 - **`clusters/prod/`**: Flux entrypoint. Applies `infrastructure/controllers` → `infrastructure/configs` → `apps`.
-- **`infrastructure/`**: Traefik (single load balancer), cert-manager (Let's Encrypt), metrics-server (HPA). DNS records live in `terraform/dns.tf`.
+- **`infrastructure/`**: Traefik (single load balancer), cert-manager (Let's Encrypt), metrics-server (HPA). DNS records live in `terraform/dns.tf` (hosted in Cloudflare).
 - **`charts/web-app/`**: one Helm chart used by every project.
 - **`apps/<project>/`**: one folder per project. `values.yaml` holds everything you normally change.
 
@@ -41,11 +41,7 @@ Tools: `tofu`, `doctl`, `kubectl`, `flux`, `sops`, `age`.
 4. **SOPS key.** `age-keygen -o %APPDATA%\sops\age\keys.txt` (sops finds it there automatically). Put the public key (`age1...`) in `.sops.yaml`, set `sops_age_key_file` to the file's path, and back the file up in a password manager.
    **Flux deploy key.** `ssh-keygen -t ed25519 -N "" -f %USERPROFILE%\.ssh\flux-devops`, and set `flux_ssh_key_file` to that path.
 5. **Variables.** Copy `terraform/terraform.tfvars.example` to `terraform/terraform.tfvars` and fill it in.
-6. **Domains already in DigitalOcean?** Import them instead of creating them:
-   ```sh
-   tofu import 'digitalocean_domain.this["leeransetton.com"]' leeransetton.com
-   ```
-   Domains hosted elsewhere: after apply, set the registrar's nameservers to `ns1/ns2/ns3.digitalocean.com`, and re-create any existing records you still need (MX, TXT for email) in DigitalOcean first.
+6. **DNS (Cloudflare).** Create a Cloudflare API token with Zone: Zone Edit, Zone: DNS Edit and Zone: Zone Settings Edit (needed for DNSSEC), for all zones of the account, and put it and the 32-character Account ID in `terraform.tfvars`. Copy every existing record (MX, TXT for email, verification) into `terraform/dns.tf` first. After apply, set each domain's nameservers at the registrar to `tofu output cloudflare_nameservers`, then add the DS record from `tofu output cloudflare_ds_records`.
 7. **Apply.**
    ```sh
    cd terraform

@@ -15,3 +15,7 @@ flux_ssh_key_file = "C:/Users/<you>/.ssh/flux-devops"
 # node_size = "s-2vcpu-4gb"
 # min_nodes = 1
 # max_nodes = 3
+
+# Cloudflare (DNS). Account ID: 32 hex characters, on the account home page (not your email).
+cloudflare_api_token  = ""
+cloudflare_account_id = ""

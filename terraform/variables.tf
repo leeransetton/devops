@@ -49,7 +49,7 @@ variable "max_nodes" {
 }
 
 variable "domains" {
-  description = "DNS zones managed in DigitalOcean. Records pointing at the cluster are set in dns.tf (local.cluster_hosts)."
+  description = "DNS zones hosted in Cloudflare. Their records are set in dns.tf (local.hosts, local.records)."
   type        = list(string)
   default = [
     "leeransetton.com",

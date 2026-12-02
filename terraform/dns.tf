@@ -1,6 +1,6 @@
-# Every DNS record in the DigitalOcean zones (var.domains). OpenTofu owns the zones completely:
-# a record that isn't listed here doesn't exist. The registrar (Squarespace) only delegates
-# each domain to ns1/ns2/ns3.digitalocean.com.
+# Every DNS record in the Cloudflare zones (var.domains, see cloudflare.tf). OpenTofu owns the
+# zones completely: a record that isn't listed here doesn't exist. The registrar (Squarespace)
+# only delegates each domain to Cloudflare and holds its DNSSEC DS record.
 
 locals {
   droplet_ip = "167.71.61.75" # the old droplet "main"; remove once nothing points at it
@@ -9,12 +9,12 @@ locals {
   # zone => { record name ("@" = bare domain) => target }. TTL 300 so a move takes ~5 minutes.
   hosts = {
     "leeransetton.com" = {
-      "@"   = "droplet" # apps/personal-site
-      "www" = "droplet" # apps/personal-site
+      "@"   = "cluster" # apps/personal-site
+      "www" = "cluster" # apps/personal-site
     }
     "sqloutputtojson.com" = {
-      "@"   = "droplet" # apps/sqloutputtojson
-      "www" = "droplet" # apps/sqloutputtojson
+      "@"   = "cluster" # apps/sqloutputtojson
+      "www" = "cluster" # apps/sqloutputtojson
     }
     "gamadanak.com" = {
       "setton" = "droplet" # Secret Santa app (still on the droplet)
@@ -54,30 +54,3 @@ data "digitalocean_loadbalancer" "ingress" {
   name  = var.name
 }
 
-resource "digitalocean_record" "host" {
-  for_each = local.host_records
-
-  domain = digitalocean_domain.this[each.value.zone].id
-  type   = "A"
-  name   = each.value.name
-  value  = each.value.target == "cluster" ? data.digitalocean_loadbalancer.ingress[0].ip : local.droplet_ip
-  ttl    = 300
-
-  lifecycle {
-    precondition {
-      condition     = contains(["cluster", "droplet"], each.value.target)
-      error_message = "hosts targets must be \"cluster\" or \"droplet\"."
-    }
-  }
-}
-
-resource "digitalocean_record" "other" {
-  for_each = local.records
-
-  domain   = digitalocean_domain.this[each.value.zone].id
-  type     = each.value.type
-  name     = each.value.name
-  value    = each.value.value
-  priority = try(each.value.priority, null)
-  ttl      = 3600
-}

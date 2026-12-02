@@ -51,3 +51,12 @@ resource "cloudflare_dns_record" "this" {
   ttl      = each.value.ttl
   proxied  = false
 }
+
+# DNSSEC signing. It only protects anything once the registrar (Squarespace) has the DS record
+# from the cloudflare_ds_records output; removing this resource first requires removing that DS.
+resource "cloudflare_zone_dnssec" "this" {
+  for_each = cloudflare_zone.this
+
+  zone_id = each.value.id
+  status  = "active"
+}

@@ -17,7 +17,7 @@ locals {
       "www" = "cluster" # apps/sqloutputtojson
     }
     "gamadanak.com" = {
-      "setton" = "droplet" # Secret Santa app (still on the droplet)
+      "setton" = "cluster" # apps/secret-santa
     }
   }
 

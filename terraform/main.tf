@@ -48,4 +48,10 @@ resource "digitalocean_project" "main" {
   purpose     = "Web Application"
   environment = "Production"
   resources   = [digitalocean_kubernetes_cluster.main.urn]
+
+  lifecycle {
+    # DigitalOcean adds the cluster's volumes and load balancer to this project by itself;
+    # don't move them out again on every plan.
+    ignore_changes = [resources]
+  }
 }

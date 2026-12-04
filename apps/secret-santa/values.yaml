@@ -1,0 +1,45 @@
+# Everything about this project in one place. See charts/web-app/values.yaml for all options.
+# Secret Santa ("גמד-ענק"): Node/Express + SQLite. NODE_ENV, SERVER_PORT=3000 and DATA_DIR=/data
+# are set in the image (app repo Dockerfile).
+image:
+  repository: ghcr.io/leeransetton/secret-santa-matcher # {"$imagepolicy": "flux-system:secret-santa:name"}
+  tag: replace-me # {"$imagepolicy": "flux-system:secret-santa:tag"}
+
+imagePullSecrets:
+  - ghcr-pull
+
+port: 3000
+healthPath: /health
+
+hosts:
+  - setton.gamadanak.com
+
+env:
+  DOMAIN: setton.gamadanak.com # used in email links
+# ADMIN_USERNAME, ADMIN_PASSWORD (bcrypt hash), ADMIN_EMAIL, GMAIL_USERNAME, GMAIL_APP_PASSWORD
+envFromSecret: secret-santa-env
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+# Ignored while a volume is set (single replica), kept off to say so.
+hpa:
+  enabled: false
+  min: 1
+  max: 1
+  cpu: 80
+
+# The SQLite database (santa.db + -wal/-shm). Must survive restarts and deploys.
+# One process must own it, which the volume's single replica + Recreate strategy guarantees.
+volumes:
+  - name: data
+    size: 1Gi
+    mountPath: /data
+
+# The image runs as the "node" user (uid/gid 1000).
+podSecurityContext:
+  fsGroup: 1000

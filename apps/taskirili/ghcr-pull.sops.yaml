@@ -1,0 +1,23 @@
+apiVersion: v1
+data:
+    .dockerconfigjson: ENC[AES256_GCM,data:SLa2BrRpnHorsD5m3p3NYN8ouFsS1aOdhNPGkKmCcIsUorARwHKLEzODTbphQIkQuYRP4f/dTcwVEuVwsshnovTYJ7yRj+PflrwUNsG+OfhbWwBflP1PEOCaITflKj3YMK4pwVe0rw7ZiF5UoMltG/q0q2adyN7ZzEwepd6v1aNcOshKCtd+Bea4Xx+GoIxLdy7j8M3bW90aEe1bCiB4Y072c3J+yOvM+M9NcyMgFhm7MVeVU0GTpsegW09Gkm/8VMFed/slLYeGbWEwGaUN/Rwn/cZ0ZNsg/I8CQiq4YqR0KawzjjCE3Dvu9P1XV6ph4ySN+gUEeBc=,iv:2NnQ1HpdU16PqrgP568LCy9sCBOdNkj1fE4huHUXDaE=,tag:tu6iWu6RmECirCa065N1zg==,type:str]
+kind: Secret
+metadata:
+    name: ghcr-pull
+    namespace: taskirili
+type: kubernetes.io/dockerconfigjson
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByVW1wQW1tRUJ1RUh1VGJL
+            Qi9DNWFkVHBTT3l0MXN0aXB5Zlg1MUhweURnCk9VMk9Ec2RNRXc5bi80dzV1bjla
+            TkZBS2NSSWk3bmtCeWNrTUREbGxpQlEKLS0tIDFER0d5TzExUG5zSGg3aFE4VGVo
+            UUwvUUQrSnN0TDN5UHBYZDNBVEt1M2sKPKTNMrODNezt0vSVzLEGJIGCQgnzBbPo
+            G67kEqectEpT24F11L4l6QcJu2dl7CA9SjbXS2cSsrUtZ7172k8g5g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k9urqvykftmpya77yfgq574cca042zsjv0welcmdagy2f63advnsk06kxk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-05T15:16:50Z"
+    mac: ENC[AES256_GCM,data:cOZa3vDOHzK8/h8nApcsWQYun/OU19fuTwEsbhxcLgGs4YjgzC46gOEOUlxMzhbqRUBHnxRxJCZaeEhuFA9Hdh47khJVmavorsFoGJBf6guBzDLPjfO0fqfXd66KjkFSgyUcE9pI0tI1bAm1JomxPOC0eERwQRZcF10Jws5moB0=,iv:pHtE3Lz6EEMdB4+okD93fE22zY0I3/7OK7NzJUGI73Y=,tag:2e6f4GDqW2tlxMgXErhEZw==,type:str]
+    version: 3.13.3

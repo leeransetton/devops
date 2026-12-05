@@ -1,0 +1,49 @@
+# Everything about this project in one place. See charts/web-app/values.yaml for all options.
+# Taskirili: Kotlin/Ktor REST API for the Taskirili Android app (repo leeransetton/taskirili,
+# server/). Requirements: devops_reqs.md in the app repo. Data lives in the shared MySQL
+# (schema + user "taskirili", see infrastructure/configs/mysql); nothing is written to disk.
+image:
+  repository: ghcr.io/leeransetton/taskirili # {"$imagepolicy": "flux-system:taskirili:name"}
+  tag: replace-me # {"$imagepolicy": "flux-system:taskirili:tag"}
+
+imagePullSecrets:
+  - ghcr-pull
+
+port: 8080
+healthPath: /health # pings the DB too
+startupSeconds: 120 # JVM start + Flyway migrations on boot
+
+hosts:
+  - taskirili.leeransetton.com # the release APK is built against https://taskirili.leeransetton.com/
+
+# The image sets TZ=UTC and -Duser.timezone=UTC; don't override them.
+env:
+  DB_URL: jdbc:mysql://mysql.mysql.svc.cluster.local:3306/taskirili
+  GOOGLE_WEB_CLIENT_ID: 54749402526-f0n0nega9644m8buq52n8i0v02qfjej6.apps.googleusercontent.com # not secret
+  FIREBASE_CREDENTIALS_FILE: /secrets/firebase/service-account.json
+# DB_USER, DB_PASSWORD, JWT_SECRET, VALID_USERS (the sign-in allow-list; kept secret
+# because this repo is public). Never set DEV_LOGIN_ENABLED here.
+envFromSecret: taskirili-env
+
+# Key of Google Cloud service account taskirili-push (project "taskirili", role: FCM API Admin only).
+secretFiles:
+  - secret: taskirili-firebase
+    mountPath: /secrets/firebase
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 512Mi # the image sets -XX:MaxRAMPercentage=75
+
+# 2 users: one replica is plenty (more would be safe; the scheduler takes a MySQL lock).
+hpa:
+  enabled: false
+  min: 1
+  max: 1
+  cpu: 80
+replicas: 1
+
+volumes: []
+podSecurityContext: {}

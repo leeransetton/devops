@@ -1,0 +1,28 @@
+# Flux watches GHCR for new tags and writes the newest one into values.yaml.
+# Tags must look like: main-<short sha>-<unix timestamp>  (see docs/app-repo-release.yml)
+# These live in flux-system because ImageUpdateAutomation only reads policies there.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: taskirili
+  namespace: flux-system
+spec:
+  image: ghcr.io/leeransetton/taskirili
+  interval: 5m
+  secretRef:
+    name: ghcr-pull # infrastructure/configs/ghcr-pull.sops.yaml
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: taskirili
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: taskirili
+  filterTags:
+    pattern: '^main-[a-f0-9]+-(?P<ts>[0-9]+)$'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc

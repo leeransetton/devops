@@ -79,3 +79,15 @@ variable "cloudflare_account_id" {
   description = "Cloudflare account that owns the zones."
   type        = string
 }
+
+variable "spaces_access_id" {
+  description = "Spaces access key ID used to manage buckets (can be the same key as in backend.hcl)."
+  type        = string
+  sensitive   = true
+}
+
+variable "spaces_secret_key" {
+  description = "Spaces secret key matching spaces_access_id."
+  type        = string
+  sensitive   = true
+}

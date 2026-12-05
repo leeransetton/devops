@@ -19,3 +19,7 @@ flux_ssh_key_file = "C:/Users/<you>/.ssh/flux-devops"
 # Cloudflare (DNS). Account ID: 32 hex characters, on the account home page (not your email).
 cloudflare_api_token  = ""
 cloudflare_account_id = ""
+
+# Spaces key for managing buckets (OpenTofu). Can be the same key as in backend.hcl.
+spaces_access_id  = ""
+spaces_secret_key = ""

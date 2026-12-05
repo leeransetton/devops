@@ -1,5 +1,8 @@
 provider "digitalocean" {
   token = var.do_token
+  # Spaces (S3) credentials, needed to manage buckets (terraform/backups.tf).
+  spaces_access_id  = var.spaces_access_id
+  spaces_secret_key = var.spaces_secret_key
 }
 
 data "digitalocean_kubernetes_versions" "current" {}

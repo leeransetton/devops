@@ -24,3 +24,12 @@ output "cloudflare_ds_records" {
     }
   }
 }
+
+output "db_backups_spaces_key" {
+  description = "Access key for the MySQL backup bucket (goes into infrastructure/configs/mysql/backup.sops.yaml)."
+  value = {
+    access_key = digitalocean_spaces_key.db_backups.access_key
+    secret_key = digitalocean_spaces_key.db_backups.secret_key
+  }
+  sensitive = true
+}

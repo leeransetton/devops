@@ -9,8 +9,9 @@ locals {
   # zone => { record name ("@" = bare domain) => target }. TTL 300 so a move takes ~5 minutes.
   hosts = {
     "leeransetton.com" = {
-      "@"   = "cluster" # apps/personal-site
-      "www" = "cluster" # apps/personal-site
+      "@"         = "cluster" # apps/personal-site
+      "www"       = "cluster" # apps/personal-site
+      "taskirili" = "cluster" # apps/taskirili (API for the Android app)
     }
     "sqloutputtojson.com" = {
       "@"   = "cluster" # apps/sqloutputtojson

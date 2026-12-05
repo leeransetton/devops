@@ -1,0 +1,64 @@
+# Creates one schema + one user per key in the mysql-users Secret (idempotent; also resets
+# each password to the Secret's value). Users get ALL PRIVILEGES on their own schema only.
+# To re-run it after changing users.sops.yaml, bump the "revision" annotation below: the Job
+# spec changes, and the force annotation makes Flux delete and recreate it.
+# Removing a key does NOT drop the schema or user (deleting data needs the owner's approval).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mysql-provision
+  namespace: mysql
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: Enabled
+spec:
+  backoffLimit: 20
+  template:
+    metadata:
+      annotations:
+        revision: "1"
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: provision
+          image: mysql:8.4.13
+          command:
+            - bash
+            - -euo
+            - pipefail
+            - -c
+            - |
+              export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+              until mysqladmin ping -h mysql -uroot --silent; do echo "waiting for mysql"; sleep 5; done
+              for f in /users/*; do
+                name="$(basename "$f")"
+                [[ "$name" =~ ^[a-z0-9_]+$ ]] || { echo "skip invalid name: $name"; continue; }
+                pw="$(cat "$f")"
+                [[ "$pw" =~ ^[A-Za-z0-9]+$ ]] || { echo "password for $name must be alphanumeric"; exit 1; }
+                mysql -h mysql -uroot <<SQL
+              CREATE DATABASE IF NOT EXISTS \`$name\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+              CREATE USER IF NOT EXISTS '$name'@'%' IDENTIFIED BY '$pw';
+              ALTER USER '$name'@'%' IDENTIFIED BY '$pw';
+              GRANT ALL PRIVILEGES ON \`$name\`.* TO '$name'@'%';
+              SQL
+                echo "provisioned $name"
+              done
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-root
+                  key: MYSQL_ROOT_PASSWORD
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: users
+              mountPath: /users
+              readOnly: true
+      volumes:
+        - name: users
+          secret:
+            secretName: mysql-users

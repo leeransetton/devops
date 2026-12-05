@@ -4,3 +4,4 @@ resources:
   - ghcr-pull.sops.yaml
   - cluster-issuer.yaml
   - coredns-custom.yaml
+  - mysql # shared MySQL (infrastructure/configs/mysql)

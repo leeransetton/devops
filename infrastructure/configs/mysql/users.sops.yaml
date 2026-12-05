@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+    taskirili: ENC[AES256_GCM,data:+URC53OkAXXKaImFkiw4mcJ1VUXbHCg8NNZ9o1XpuWjSwGMreiH1uBSsmCplGi7XGjBNuORmhQRwoCERvk7S4A==,iv:ar019d8F5zaXPaWeXl/8X7MbLD11BT0aSnjYKowAk5U=,tag:kTF6jkgGmzBEPzMrCeJE8Q==,type:str]
+kind: Secret
+metadata:
+    name: mysql-users
+    namespace: mysql
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBDM1BtZmtSdk8xaDlnbWE5
+            Y3RSY2UzNm5pbDZsTG9hZTEzWTgxQlQwZmpFCmF0cWNqMnVuS2pzcXJXZkNtMDFl
+            SENuWDNhazUwM0hidXJ0VmFKV3ZSMTAKLS0tIHA5cVFtdUVnRXlxWWxUdkNYVFRH
+            L21zQ2F3dnh0VzRNOHJHTWZFc0QrSk0K1pa+4PDn17iDzzGR/Heq6NtWmz9fR+lt
+            wyo0QoANtc6Lb7KHxdKU/Mg6EEzR1CoOuo47KzDn70GZIPziGVjv4w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k9urqvykftmpya77yfgq574cca042zsjv0welcmdagy2f63advnsk06kxk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-05T15:15:57Z"
+    mac: ENC[AES256_GCM,data:U84rJJ34FoUCmqv5ed+4wThTrvbAQ5yrzq4EK/BdnmaGRowtyVIRTaP9uPqKnXmnuWy7609udXYC3nyVX+stN6XOBRu5a5VPnUBfHcpcrTnkqPjG8DlON6X5wPMrT8AiKOhQ6W/V5dpGe5uPMuGU2LHYj3tzQtZjohJbCAMiV+E=,iv:AN1eSBVe8FilNtRuAM+LIjcLMEGmYuGbbedYirKgKJA=,tag:r0v+vo14EA0BMoeVIL1Afg==,type:str]
+    version: 3.13.3

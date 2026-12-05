@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+    MYSQL_ROOT_PASSWORD: ENC[AES256_GCM,data:9RcsU+Vnf/RRqNKGYugHwM5j8zypnbngzcJNrdwNb0cdbHnt5SDdfgnSp7QGlQ1tEBx5yfpPHV/eGJR4izMZvA==,iv:bFbh5+bIwD8xWBogZQ+rXN+3FRGyYVOHGMchXLqn7/I=,tag:ZzHr8/6BswJxMXD50wKxsQ==,type:str]
+kind: Secret
+metadata:
+    name: mysql-root
+    namespace: mysql
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA0aTVDbVdSdFRxcDFNTG5L
+            SWdUZGMxS2U1Umtaa1Z2UUMvMzlOeXhkY1RRCjFUc0IxWi9vV3VlMjhodXdPVjYz
+            TUZZTzlac3lWKzNuK3NCWnBkVGRqZkUKLS0tIDNxWnRxR1doWkNoc1JNUHNEaXZU
+            eVo5T2I0UU5MUE5QWkVyRVgzQjFsVHcK7oqOpe2Mp6q+ulGcxIE0CaF1+xQmDX4w
+            yuaLCl52mYFwY4XRPAGurCMcLPqIqx0tCP6ho4+JM+Zw8cbnz2wcVw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k9urqvykftmpya77yfgq574cca042zsjv0welcmdagy2f63advnsk06kxk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-05T15:15:57Z"
+    mac: ENC[AES256_GCM,data:LmPOyKjGFZ/TcZVJJbh5gmkzKgL8sTZE8CnMpRaExkk8Vr29FilK692t3sulPee4ENyJE57h3eBHMZLxnwgWP1qC+swVyGJN5pMzEFAi1vD3wbgZlLoaPHFC45CWGIBBgoxpJEZHg09m6aruhj6qK5hQea65zV4yWenckrc/cqg=,iv:JJf07wMvZbNFKzZ9Zlk/eAO5YKRDpnOVhD8aHxXLHOo=,tag:x7u7gJN4e6nTRKr2AFvAcg==,type:str]
+    version: 3.13.3

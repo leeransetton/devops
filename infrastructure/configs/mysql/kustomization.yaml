@@ -1,0 +1,12 @@
+# Shared MySQL 8.4 for all projects: one schema + one user per project.
+# See CLAUDE.md "Give a project a MySQL database".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - root.sops.yaml # MYSQL_ROOT_PASSWORD
+  - users.sops.yaml # one key per project: <schema/user name> = <password>
+  - backup.sops.yaml # Spaces key for the backup bucket (OpenTofu output)
+  - statefulset.yaml
+  - provision.yaml
+  - backup.yaml

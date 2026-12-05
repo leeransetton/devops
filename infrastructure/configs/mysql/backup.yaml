@@ -1,0 +1,77 @@
+# Daily logical backup of every schema (plus users/grants) to the private Spaces bucket
+# leeransetton-db-backups (fra1, terraform/backups.tf). The bucket deletes objects after 30 days.
+# Restore: download a dump and pipe it into `mysql -uroot` (see CLAUDE.md).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mysql-backup
+  namespace: mysql
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        spec:
+          restartPolicy: Never
+          initContainers:
+            - name: dump
+              image: mysql:8.4.13
+              command:
+                - bash
+                - -euo
+                - pipefail
+                - -c
+                - |
+                  f="/backup/mysql-$(date -u +%Y-%m-%dT%H%M%SZ).sql.gz"
+                  MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -h mysql -uroot --all-databases \
+                    --single-transaction --routines --events --triggers --set-gtid-purged=OFF | gzip > "$f"
+                  zcat "$f" | tail -n 1 | grep -q 'Dump completed' || { echo "dump incomplete"; exit 1; }
+                  ls -l "$f"
+              env:
+                - name: MYSQL_ROOT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mysql-root
+                      key: MYSQL_ROOT_PASSWORD
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          containers:
+            - name: upload
+              image: rclone/rclone:1.76.0
+              args: ["copy", "/backup", "spaces:leeransetton-db-backups/mysql/", "--s3-no-check-bucket", "-v"]
+              env:
+                - name: RCLONE_CONFIG_SPACES_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_SPACES_PROVIDER
+                  value: DigitalOcean
+                - name: RCLONE_CONFIG_SPACES_ENDPOINT
+                  value: fra1.digitaloceanspaces.com
+                - name: RCLONE_CONFIG_SPACES_ACL
+                  value: private
+              envFrom:
+                - secretRef:
+                    name: mysql-backup-spaces # RCLONE_CONFIG_SPACES_ACCESS_KEY_ID / _SECRET_ACCESS_KEY
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              emptyDir: {}

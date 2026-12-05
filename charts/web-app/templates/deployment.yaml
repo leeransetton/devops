@@ -53,6 +53,14 @@ spec:
                 name: {{ .Values.envFromSecret }}
           {{- end }}
           {{- if .Values.healthPath }}
+          {{- if .Values.startupSeconds }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.healthPath }}
+              port: http
+            periodSeconds: 5
+            failureThreshold: {{ div (add (int .Values.startupSeconds) 4) 5 }}
+          {{- end }}
           readinessProbe:
             httpGet:
               path: {{ .Values.healthPath }}
@@ -67,18 +75,28 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- with .Values.volumes }}
+          {{- if or .Values.volumes .Values.secretFiles }}
           volumeMounts:
-            {{- range . }}
+            {{- range .Values.volumes }}
             - name: {{ .name }}
               mountPath: {{ .mountPath }}
             {{- end }}
+            {{- range .Values.secretFiles }}
+            - name: secret-{{ .secret }}
+              mountPath: {{ .mountPath }}
+              readOnly: true
+            {{- end }}
           {{- end }}
-      {{- with .Values.volumes }}
+      {{- if or .Values.volumes .Values.secretFiles }}
       volumes:
-        {{- range . }}
+        {{- range .Values.volumes }}
         - name: {{ .name }}
           persistentVolumeClaim:
             claimName: {{ $.Release.Name }}-{{ .name }}
+        {{- end }}
+        {{- range .Values.secretFiles }}
+        - name: secret-{{ .secret }}
+          secret:
+            secretName: {{ .secret }}
         {{- end }}
       {{- end }}

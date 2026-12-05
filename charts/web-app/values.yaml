@@ -12,6 +12,10 @@ port: 8080
 # HTTP path for readiness/liveness probes. Set to "" to disable probes.
 healthPath: /
 
+# Seconds a slow starter (JVM, migrations on boot) may take before liveness checks begin.
+# Adds a startup probe on healthPath. 0 = no startup probe.
+startupSeconds: 0
+
 # Public hostnames. Each gets a DNS record (external-dns) and a TLS certificate (cert-manager).
 hosts: []
 
@@ -20,6 +24,11 @@ env: {}
 
 # Name of a Secret whose keys become environment variables.
 envFromSecret: ""
+
+# Secrets mounted as read-only files, e.g. a service-account JSON:
+# - secret: myapp-firebase      # each key becomes a file named after the key
+#   mountPath: /secrets/firebase
+secretFiles: []
 
 resources:
   requests:

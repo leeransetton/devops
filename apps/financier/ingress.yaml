@@ -21,7 +21,7 @@ spec:
             backend:
               service: { name: financier-api, port: { name: http } }
 ---
-# Login brute-force protection (the app has no rate limiting of its own). Traefik prefers the
+# Sign-in brute-force protection (the app has no rate limiting of its own). Traefik prefers the
 # longer rule, so this route wins for the login path. It reuses the certificate above.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -39,7 +39,11 @@ spec:
     - host: financier.leeransetton.com
       http:
         paths:
-          - path: /api/v1/auth/login
+          - path: /api/v1/auth/google
+            pathType: Exact
+            backend:
+              service: { name: financier-api, port: { name: http } }
+          - path: /api/v1/auth/login # password login, removed once Google sign-in is live
             pathType: Exact
             backend:
               service: { name: financier-api, port: { name: http } }

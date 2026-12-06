@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       annotations:
-        revision: "1"
+        revision: "2"
     spec:
       restartPolicy: OnFailure
       containers:

@@ -1,0 +1,46 @@
+# Telegram bot: long-polling (no inbound traffic) + in-process scheduler (monthly check-in,
+# mortgage-review drafts). MUST be exactly one replica: two pollers make Telegram return
+# 409 Conflict and would double-send prompts. Never scale it or add an HPA.
+# Without TELEGRAM_BOT_TOKEN in financier-secrets it stays idle.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: financier-bot
+  namespace: financier
+  labels: { app: financier, component: bot }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: financier, component: bot }
+  template:
+    metadata:
+      labels: { app: financier, component: bot }
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: bot
+          image: financier
+          command: ["node", "server/bot/index.js"]
+          envFrom:
+            - configMapRef: { name: financier-config }
+            - secretRef: { name: financier-secrets }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 96Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

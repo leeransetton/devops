@@ -1,0 +1,34 @@
+# Outbound traffic. (Inbound is limited to Traefik + this namespace by namespace.yaml.)
+# Plain NetworkPolicy can't filter by hostname, so internet egress is HTTPS (443) and SMTP
+# submission (587) to public addresses only, which covers Yahoo Finance, the exchange-rate APIs,
+# Telegram and an SMTP server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: restrict-egress
+  namespace: financier
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to: # cluster DNS
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to: # shared MySQL
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: mysql }
+      ports:
+        - { protocol: TCP, port: 3306 }
+    - to: # public internet only
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16]
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 587 }

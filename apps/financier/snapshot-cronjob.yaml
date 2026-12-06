@@ -1,0 +1,39 @@
+# Daily net-worth snapshot (the app does not schedule this itself).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: financier-snapshot
+  namespace: financier
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Asia/Jerusalem
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          imagePullSecrets:
+            - name: ghcr-pull
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: snapshot
+              image: financier
+              command: ["node", "server/scripts/snapshot.js"]
+              envFrom:
+                - configMapRef: { name: financier-config }
+                - secretRef: { name: financier-secrets }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              resources:
+                requests: { cpu: 50m, memory: 96Mi }
+                limits: { memory: 256Mi }

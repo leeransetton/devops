@@ -6,3 +6,4 @@ resources:
   - sqloutputtojson
   - secret-santa
   - taskirili
+  - financier

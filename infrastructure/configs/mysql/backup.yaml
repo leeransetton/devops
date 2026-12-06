@@ -1,13 +1,15 @@
-# Daily logical backup of every schema (plus users/grants) to the private Spaces bucket
-# leeransetton-db-backups (fra1, terraform/backups.tf). The bucket deletes objects after 30 days.
-# Restore: download a dump and pipe it into `mysql -uroot` (see CLAUDE.md).
+# Logical backup of every schema (plus users/grants) every 6 hours (02:30, 08:30, 14:30, 20:30 UTC),
+# encrypted client-side with rclone crypt (NaCl secretbox; password + salt in mysql-backup-spaces),
+# then uploaded to the private Spaces bucket leeransetton-db-backups (fra1, terraform/backups.tf)
+# under mysql-encrypted/. The bucket deletes objects after 30 days.
+# Restore: decrypt with rclone and pipe the dump into `mysql -uroot` (see CLAUDE.md).
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: mysql-backup
   namespace: mysql
 spec:
-  schedule: "30 2 * * *"
+  schedule: "30 2/6 * * *"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
@@ -50,7 +52,14 @@ spec:
           containers:
             - name: upload
               image: rclone/rclone:1.76.0
-              args: ["copy", "/backup", "spaces:leeransetton-db-backups/mysql/", "--s3-no-check-bucket", "-v"]
+              # rclone wants the crypt passwords "obscured"; do that at runtime so the Secret holds plain values.
+              command:
+                - /bin/sh
+                - -euc
+                - |
+                  export RCLONE_CONFIG_CRYPT_PASSWORD="$(rclone obscure "$BACKUP_ENCRYPTION_PASSWORD")"
+                  export RCLONE_CONFIG_CRYPT_PASSWORD2="$(rclone obscure "$BACKUP_ENCRYPTION_SALT")"
+                  rclone copy /backup crypt: --s3-no-check-bucket -v
               env:
                 - name: RCLONE_CONFIG_SPACES_TYPE
                   value: s3
@@ -60,9 +69,15 @@ spec:
                   value: fra1.digitaloceanspaces.com
                 - name: RCLONE_CONFIG_SPACES_ACL
                   value: private
+                - name: RCLONE_CONFIG_CRYPT_TYPE
+                  value: crypt
+                - name: RCLONE_CONFIG_CRYPT_REMOTE
+                  value: spaces:leeransetton-db-backups/mysql-encrypted
+                - name: RCLONE_CONFIG_CRYPT_FILENAME_ENCRYPTION
+                  value: "off" # keep dump names (dates) readable; contents are encrypted
               envFrom:
                 - secretRef:
-                    name: mysql-backup-spaces # RCLONE_CONFIG_SPACES_ACCESS_KEY_ID / _SECRET_ACCESS_KEY
+                    name: mysql-backup-spaces # Spaces key (RCLONE_CONFIG_SPACES_*), BACKUP_ENCRYPTION_PASSWORD, BACKUP_ENCRYPTION_SALT
               resources:
                 requests:
                   cpu: 10m

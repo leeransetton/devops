@@ -2,6 +2,8 @@ apiVersion: v1
 data:
     RCLONE_CONFIG_SPACES_ACCESS_KEY_ID: ENC[AES256_GCM,data:sypkEHROgJkMdgAv5ll6j27Zc3HvbnwubfMT5g==,iv:e+4ShYSFwTq5ElPUcUaDeFT7YkzJvMtYkJ4EVaJ4AMI=,tag:8diOn+HAAcOvfvgOAAa7Qw==,type:str]
     RCLONE_CONFIG_SPACES_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:FLz5Kb2rVpMNClFP4s1XueRynZlsL9xT58n/GmYzUkl/Eo0Jkx8DF1oEG+WUm50H4nKQjC69gsfHUpnf,iv:NFAUwavevfYCzOoPRY1mQyt7Se4ulm8uM8ZUCNxiv6A=,tag:osscjzYPkuooY35/8RxqXw==,type:str]
+    BACKUP_ENCRYPTION_PASSWORD: ENC[AES256_GCM,data:yjOYyOXUuswFpS5ekdHfjS5/LRQWfkpAyk4R1RU6DAGafwJP+/RW8nAxKuEW250mUQQMVdznR9o8F8rQQ49QwP4jsabLpz6hHdfhfmkZmsJ5aCKS6929kQ==,iv:jJQfIElr+4M5Ka9wpHzYEj8klbKa9xUbJs8vd43vPV0=,tag:CjGl2atZfnuy2DbiQ1CdVQ==,type:str]
+    BACKUP_ENCRYPTION_SALT: ENC[AES256_GCM,data:tmlj0blm+E4C8/4aZO1wyo+lIZiT/mcaoyiUuNruDrh5Cw3Gkb83vxyAcBChmAwEA/k8+5SiW/YDRlR0JG35wB14SxhRxJ7ciz2oD1ccRu/0EVA76zn65A==,iv:2XPjLcvQI8KUKj34rPjUimBhf0iBA/x10OQKT+EUxjA=,tag:Gvyy5EaYuJ2qgRTKvIX20A==,type:str]
 kind: Secret
 metadata:
     name: mysql-backup-spaces
@@ -18,6 +20,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1k9urqvykftmpya77yfgq574cca042zsjv0welcmdagy2f63advnsk06kxk
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-05T19:31:19Z"
-    mac: ENC[AES256_GCM,data:IkR6sAC5BjWm46kF+5LsM8l1WttmfgWCVclHaFi+zTHV0MyDHMpLm7NN9ez1jiruM3fQ1LeCjskwnOBdccfZzuGKL349IBu7paOJwIPQsNRMxqeU3zXhuP9r7pHJj3LtTJlYxtnTQmVql/WbSwuYC1t0rFISw0VfyxYIO8upO50=,iv:i+tfZN8OYSwkmkvKPxzdgCvvb55VV/n+HWX9VV5OdY8=,tag:GXAK1HXG3ETIMVtaslRmFQ==,type:str]
+    lastmodified: "2026-12-06T05:03:32Z"
+    mac: ENC[AES256_GCM,data:lHRDwAyraIY0Xucao6PHFFxKHcI5aftXVRcS6z48sfFj+Xlmb4l0CQTa3Y9revF2WvTjbZVlnJ+GzUz+fTkf7R8XFjTrmE7KuekxaDkhpuU6qve4OuQd5xlNYn1NVpebiTz9HHjquEzSD4R6QEFacyvyq2Ya+b7oPkYgXaNkvns=,iv:KCXOE7KvWny7HkdsjvgEJrKc59v1IHZ48UbIw0PnUFs=,tag:J9bqNJTEOxuxtzRRIxu4Ng==,type:str]
     version: 3.13.3

@@ -24,4 +24,4 @@ configMapGenerator:
 images:
   - name: financier
     newName: ghcr.io/leeransetton/financier # {"$imagepolicy": "flux-system:financier:name"}
-    newTag: main-725a5ed-1796542727 # {"$imagepolicy": "flux-system:financier:tag"}
+    newTag: main-cb1d83b-1796557725 # {"$imagepolicy": "flux-system:financier:tag"}

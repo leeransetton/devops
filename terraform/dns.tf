@@ -12,6 +12,7 @@ locals {
       "@"         = "cluster" # apps/personal-site
       "www"       = "cluster" # apps/personal-site
       "taskirili" = "cluster" # apps/taskirili (API for the Android app)
+      "financier" = "cluster" # apps/financier (personal finance app)
     }
     "sqloutputtojson.com" = {
       "@"   = "cluster" # apps/sqloutputtojson

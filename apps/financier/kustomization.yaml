@@ -15,16 +15,14 @@ resources:
   - snapshot-cronjob.yaml
   - ingress.yaml
   - seed-job.yaml # one-off: creates the login user; remove after the first successful run
-
 # Non-secret settings. The hash suffix makes every workload restart when they change.
 configMapGenerator:
   - name: financier-config
     namespace: financier
     envs:
       - config.env
-
 # Flux writes the newest GHCR tag here (the $imagepolicy comments; don't edit them).
 images:
   - name: financier
     newName: ghcr.io/leeransetton/financier # {"$imagepolicy": "flux-system:financier:name"}
-    newTag: replace-me # {"$imagepolicy": "flux-system:financier:tag"}
+    newTag: main-319438f-1796534134 # {"$imagepolicy": "flux-system:financier:tag"}

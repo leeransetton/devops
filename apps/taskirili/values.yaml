@@ -4,7 +4,7 @@
 # (schema + user "taskirili", see infrastructure/configs/mysql); nothing is written to disk.
 image:
   repository: ghcr.io/leeransetton/taskirili # {"$imagepolicy": "flux-system:taskirili:name"}
-  tag: main-7371e2a-1796499351 # {"$imagepolicy": "flux-system:taskirili:tag"}
+  tag: main-4721398-1796881510 # {"$imagepolicy": "flux-system:taskirili:tag"}
 imagePullSecrets:
   - ghcr-pull
 port: 8080
